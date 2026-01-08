@@ -1,36 +1,128 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Multi-Agent System Frontend
+
+A modern, AI-powered frontend built with Next.js, TypeScript, and Tailwind CSS. Features a sleek black theme with AI agent aesthetics.
+
+## Features
+
+- 🎨 **Modern Black Theme** - Sleek dark UI with neon accents
+- 🤖 **AI Agent Aesthetics** - Animated loading indicators and agentic visual effects
+- 💬 **Real-time Chat Interface** - Interactive chat with AI agents
+- 📋 **Task Management** - Create, track, and manage tasks
+- 🔄 **Conversation Memory** - Persistent conversation history
+- 📱 **Responsive Design** - Works on all devices
+- ⚡ **Fast & Optimized** - Built with Next.js for optimal performance
+
+## Tech Stack
+
+- **Next.js 16** - React framework
+- **TypeScript** - Type-safe development
+- **Tailwind CSS 4** - Utility-first styling
+- **React 19** - Latest React features
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 18+ 
+- npm or yarn
+
+### Installation
 
 ```bash
+# Install dependencies
+npm install
+
+# Run development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The app will be available at `http://localhost:3000`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Build for Production
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+# Build the application
+npm run build
 
-## Learn More
+# Start production server
+npm start
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Environment Variables
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Create a `.env.local` file in the frontend directory:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```env
+NEXT_PUBLIC_API_URL=http://localhost:4000
+```
 
-## Deploy on Vercel
+## Project Structure
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+frontend/
+├── app/
+│   ├── page.tsx          # Login/Register page
+│   ├── dashboard/
+│   │   └── page.tsx      # Main dashboard
+│   ├── layout.tsx        # Root layout
+│   └── globals.css       # Global styles
+├── components/
+│   ├── ChatMessage.tsx   # Chat message component
+│   └── LoadingIndicator.tsx # Loading animations
+├── lib/
+│   ├── api.ts            # API client
+│   └── utils.ts          # Utility functions
+└── types/
+    └── index.ts          # TypeScript types
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Key Features
+
+### Hypertext to HTML Conversion
+
+The frontend automatically converts hypertext/markdown format responses from the backend into beautifully formatted HTML, including:
+
+- Headers (H1, H2, H3)
+- Bold and italic text
+- Code blocks and inline code
+- Links
+- Lists (ordered and unordered)
+
+### AI Agent Loading States
+
+When the AI is processing, you'll see:
+- Animated typing indicators
+- Pulsing glow effects
+- Smooth transitions
+
+### Black Theme Design
+
+The entire UI uses a sophisticated black theme with:
+- Neon green (#00ff88) and cyan (#00d4ff) accents
+- Subtle glow effects
+- Smooth animations
+- Modern glassmorphism effects
+
+## API Integration
+
+The frontend communicates with the backend API at the configured URL. All API calls are handled through the `apiClient` utility in `lib/api.ts`.
+
+## Development
+
+### Code Style
+
+- Use TypeScript for all new files
+- Follow React best practices
+- Use Tailwind CSS for styling
+- Keep components modular and reusable
+
+### Adding New Features
+
+1. Create components in `components/`
+2. Add types in `types/index.ts`
+3. Update API client in `lib/api.ts` if needed
+4. Follow the existing design patterns
+
+## License
+
+ISC
