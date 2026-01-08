@@ -146,6 +146,52 @@ export class ApiClient {
       method: 'PATCH',
     });
   }
+
+  // Landing Pages
+  async getLandingPage(conversationId: string) {
+    return this.request<{ success: boolean; landingPage: any | null; hasCode: boolean; message?: string }>(
+      `/api/conversations/${conversationId}/landing-page`
+    );
+  }
+
+  async getLatestLandingPage(conversationId: string) {
+    return this.request<{ success: boolean; landingPage: any | null; hasCode: boolean; message?: string }>(
+      `/api/conversations/${conversationId}/landing-page/latest`
+    );
+  }
+
+  async saveLandingPage(conversationId: string, code: string, title?: string, description?: string) {
+    return this.request<{ success: boolean; landingPage: any }>(
+      `/api/conversations/${conversationId}/landing-page`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ code, title, description }),
+      }
+    );
+  }
+
+  async updateLandingPage(conversationId: string, code: string, title?: string, description?: string, status?: string) {
+    return this.request<{ success: boolean; landingPage: any }>(
+      `/api/conversations/${conversationId}/landing-page`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify({ code, title, description, status }),
+      }
+    );
+  }
+
+  async deleteLandingPage(conversationId: string) {
+    return this.request<{ success: boolean; message: string }>(
+      `/api/conversations/${conversationId}/landing-page`,
+      {
+        method: 'DELETE',
+      }
+    );
+  }
+
+  async getAllLandingPages() {
+    return this.request<{ success: boolean; landingPages: any[] }>('/api/landing-pages');
+  }
 }
 
 export const apiClient = new ApiClient();

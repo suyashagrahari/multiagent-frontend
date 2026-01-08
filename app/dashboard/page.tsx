@@ -6,12 +6,13 @@ import { apiClient } from '@/lib/api';
 import { Conversation, Message, Task, TaskStats } from '@/types';
 import { ChatMessage } from '@/components/ChatMessage';
 import { AgentTypingIndicator, LoadingIndicator } from '@/components/LoadingIndicator';
+import { PreviewRenderer } from '@/components/PreviewRenderer';
 import { formatDate } from '@/lib/utils';
 
 export default function DashboardPage() {
   const router = useRouter();
   const [user, setUser] = useState<any>(null);
-  const [activeTab, setActiveTab] = useState<'chat' | 'tasks'>('chat');
+  const [activeTab, setActiveTab] = useState<'chat' | 'tasks' | 'preview'>('chat');
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [currentConversationId, setCurrentConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -21,6 +22,9 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
+  const [landingPageCode, setLandingPageCode] = useState<string | null>(null);
+  const [loadingPreview, setLoadingPreview] = useState(false);
+  const [hasCheckedForCode, setHasCheckedForCode] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -50,6 +54,9 @@ export default function DashboardPage() {
   useEffect(() => {
     if (currentConversationId) {
       loadMessages(currentConversationId);
+      // Reset code check when switching conversations
+      setHasCheckedForCode(false);
+      setLandingPageCode(null);
     }
   }, [currentConversationId]);
 
@@ -112,6 +119,56 @@ export default function DashboardPage() {
     }
   };
 
+  const loadLatestLandingPageCode = async () => {
+    if (!currentConversationId) {
+      console.log('No conversation selected');
+      return;
+    }
+
+    setLoadingPreview(true);
+    try {
+      console.log('🔍 Fetching latest landing page code...');
+      const data = await apiClient.getLatestLandingPage(currentConversationId);
+
+      if (data.success && data.hasCode && data.landingPage) {
+        setLandingPageCode(data.landingPage.code);
+        setHasCheckedForCode(true);
+        console.log('✅ Landing page code loaded:', data.message);
+      } else {
+        setLandingPageCode(null);
+        setHasCheckedForCode(true);
+        console.log('⚠️ No landing page code found for this conversation');
+      }
+    } catch (error) {
+      console.error('❌ Load landing page error:', error);
+      setLandingPageCode(null);
+      setHasCheckedForCode(true);
+    } finally {
+      setLoadingPreview(false);
+    }
+  };
+
+  const saveLandingPageCode = async (newCode: string) => {
+    if (!currentConversationId) return;
+
+    try {
+      await apiClient.updateLandingPage(currentConversationId, newCode);
+      console.log('Landing page code saved');
+    } catch (error) {
+      console.error('Save landing page error:', error);
+    }
+  };
+
+  const handleCodeChange = (newCode: string) => {
+    setLandingPageCode(newCode);
+    // Debounce the save operation
+    const timeoutId = setTimeout(() => {
+      saveLandingPageCode(newCode);
+    }, 1000); // Save after 1 second of no changes
+
+    return () => clearTimeout(timeoutId);
+  };
+
   const sendMessage = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!currentConversationId) {
@@ -140,15 +197,55 @@ export default function DashboardPage() {
     try {
       const data = await apiClient.sendMessage(currentConversationId, content);
       if (data.success && data.message) {
+        const messageContent = data.message.content;
+
         setMessages((prev) => [
           ...prev,
           {
             role: 'agent',
-            content: data.message.content,
+            content: messageContent,
             agentName: data.message.agentName || 'Agent',
             createdAt: new Date().toISOString(),
           },
         ]);
+
+        // Extract landing page code if present - try multiple methods
+        let extractedCode = null;
+
+        // Method 1: Look for special markers
+        const markerMatch = messageContent.match(/---CODE_START---\n([\s\S]*?)\n---CODE_END---/);
+        if (markerMatch) {
+          extractedCode = markerMatch[1].trim();
+        }
+
+        // Method 2: Look for code blocks
+        if (!extractedCode) {
+          const codeBlockMatch = messageContent.match(/```(?:jsx?|tsx?|javascript)?\n([\s\S]*?)```/);
+          if (codeBlockMatch) {
+            extractedCode = codeBlockMatch[1].trim();
+          }
+        }
+
+        // Method 3: Check if entire message looks like code
+        if (!extractedCode && messageContent.includes('export default') &&
+            (messageContent.includes('LandingPage') || messageContent.includes('function') || messageContent.includes('const'))) {
+          extractedCode = messageContent.trim();
+        }
+
+        // If code was extracted and looks like a landing page component
+        if (extractedCode &&
+            (extractedCode.includes('LandingPage') ||
+             (extractedCode.includes('export default') && extractedCode.includes('return')))) {
+          console.log('Landing page code extracted, length:', extractedCode.length);
+          setLandingPageCode(extractedCode);
+          setHasCheckedForCode(true); // Mark as checked since we just got fresh code
+
+          // Auto-switch to preview tab
+          setTimeout(() => {
+            setActiveTab('preview');
+          }, 500);
+        }
+
         // Reload tasks in case they were modified
         loadTasks();
         loadTaskStats();
@@ -372,6 +469,28 @@ export default function DashboardPage() {
                 >
                   📋 My Tasks
                 </button>
+                <button
+                  onClick={() => {
+                    setActiveTab('preview');
+                    // Load code when Preview tab is clicked
+                    if (!hasCheckedForCode) {
+                      loadLatestLandingPageCode();
+                    }
+                  }}
+                  className={`flex-1 py-4 px-6 text-center font-semibold transition-all relative ${
+                    activeTab === 'preview'
+                      ? 'text-[#00ff88] border-b-2 border-[#00ff88] bg-[#00ff88]/5'
+                      : 'text-gray-500 hover:text-gray-300'
+                  }`}
+                >
+                  🎨 Preview
+                  {landingPageCode && activeTab !== 'preview' && (
+                    <span className="absolute top-2 right-2 flex items-center gap-1">
+                      <span className="w-2 h-2 bg-[#00ff88] rounded-full animate-pulse"></span>
+                      <span className="text-xs text-[#00ff88]">Ready</span>
+                    </span>
+                  )}
+                </button>
               </div>
             </div>
 
@@ -522,6 +641,72 @@ export default function DashboardPage() {
                       );
                     })}
                   </div>
+                )}
+              </div>
+            )}
+
+            {/* Preview Tab */}
+            {activeTab === 'preview' && (
+              <div className="bg-[#0a0a0a] border border-[#1a1a1a] border-t-0 rounded-b-lg flex-1 overflow-hidden min-h-0 flex flex-col">
+                {loadingPreview ? (
+                  <div className="flex items-center justify-center h-full">
+                    <div className="text-center">
+                      <LoadingIndicator text="Loading latest code..." />
+                      <p className="text-sm text-gray-500 mt-2">Fetching from database...</p>
+                    </div>
+                  </div>
+                ) : !landingPageCode ? (
+                  <div className="flex items-center justify-center h-full text-center p-6">
+                    <div className="max-w-md">
+                      <p className="text-2xl mb-4 text-white">🎨 No Preview Available</p>
+                      <p className="text-gray-400 mb-6">
+                        {hasCheckedForCode
+                          ? 'No landing page found for this conversation.'
+                          : 'Generate a landing page in the chat to see the preview here!'}
+                      </p>
+                      <div className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-lg p-4 mb-4">
+                        <p className="text-sm text-gray-300 mb-2 font-semibold">💡 Quick Commands:</p>
+                        <p className="text-xs text-gray-500 mb-1">• &quot;Create a landing page for [your business]&quot;</p>
+                        <p className="text-xs text-gray-500 mb-1">• &quot;Show my code&quot; - Display saved code</p>
+                        <p className="text-xs text-gray-500">• &quot;Generate a landing page for a restaurant&quot;</p>
+                      </div>
+                      {hasCheckedForCode && (
+                        <button
+                          onClick={loadLatestLandingPageCode}
+                          className="bg-gradient-to-r from-[#00ff88] to-[#00d4ff] text-black px-6 py-2 rounded-lg hover:opacity-90 transition-all font-semibold"
+                        >
+                          🔄 Check Again
+                        </button>
+                      )}
+                      <p className="text-xs text-gray-600 mt-4">
+                        Your code is automatically saved and will appear here!
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    {/* Refresh Button Bar */}
+                    <div className="bg-[#0a0a0a] border-b border-[#1a1a1a] p-2 flex justify-between items-center flex-shrink-0">
+                      <p className="text-xs text-gray-500 px-2">
+                        💾 Auto-saved • Latest version loaded
+                      </p>
+                      <button
+                        onClick={() => {
+                          setHasCheckedForCode(false);
+                          loadLatestLandingPageCode();
+                        }}
+                        className="bg-[#1a1a1a] hover:bg-[#2a2a2a] text-gray-300 px-3 py-1 rounded text-xs font-semibold transition-all flex items-center gap-1"
+                      >
+                        🔄 Reload Latest
+                      </button>
+                    </div>
+                    <div className="flex-1 overflow-hidden">
+                      <PreviewRenderer
+                        code={landingPageCode}
+                        onCodeChange={handleCodeChange}
+                      />
+                    </div>
+                  </>
                 )}
               </div>
             )}
