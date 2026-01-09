@@ -2,6 +2,70 @@
 
 A modern, responsive Next.js frontend application for the Multi-Agent System. Built with TypeScript, React 19, Tailwind CSS, and Next.js 16, providing an intuitive interface for interacting with AI agents, managing tasks, creating blogs, and generating landing pages.
 
+## 📸 Visual Showcase
+
+<div align="center">
+
+![Code Generator Agent](./public/images/code-genrator-agent.png)
+
+*AI-Powered Frontend Interface*
+
+</div>
+
+## 🎯 Key Features Visual Guide
+
+### 🤖 Task Management Interface
+<div align="center">
+
+![Task Agent](./public/images/task-agent.png)
+![Task Agent UI](./public/images/task-agent-ui.png)
+![All Tasks](./public/images/all-task.png)
+
+*Complete task management interface with real-time updates*
+
+</div>
+
+### 📝 Blog Management System
+<div align="center">
+
+![Blog Creation Agent](./public/images/blog-creation-agent.png)
+![Blog Cards](./public/images/blogs-cards.png)
+![Blog Page](./public/images/blog-page.png)
+![Blog Content](./public/images/blog-content.png)
+
+*Full-featured blog management with creation, listing, and viewing*
+
+</div>
+
+### 💻 Code Generation & Live Preview
+<div align="center">
+
+![Code Generator Agent](./public/images/code-genrator-agent.png)
+![Code Text](./public/images/code-text.png)
+![Live Code Preview](./public/images/live-code-preview.png)
+
+*AI-powered landing page code generation with live preview and editing*
+
+</div>
+
+### 🌤️ Weather Agent Interface
+<div align="center">
+
+![Weather Agent](./public/images/weatheragent.png)
+
+*Weather information display interface*
+
+</div>
+
+### 🧠 Conversation Memory
+<div align="center">
+
+![LangChain Buffer Memory](./public/images/langhchain-buffer-memory.png)
+
+*Conversation context management visualization*
+
+</div>
+
 ## 🏗️ Architecture Overview
 
 The frontend is built using **Next.js 16** with the **App Router** architecture, featuring:
@@ -73,6 +137,8 @@ frontend/
 ### 2. Dashboard Page (`/dashboard`)
 **File**: `app/dashboard/page.tsx`
 
+![Dashboard Overview](./public/images/code-genrator-agent.png)
+
 **Main Features:**
 - **Three-tab interface**: Chat, Tasks, Preview
 - **Sidebar**: Task statistics and conversation list
@@ -90,6 +156,13 @@ frontend/
 - Automatic preview tab switching when landing page code is detected
 
 **Tab 2: My Tasks**
+
+![Task Management](./public/images/task-agent.png)
+
+![Task UI](./public/images/task-agent-ui.png)
+
+![All Tasks View](./public/images/all-task.png)
+
 - Task filtering (all, pending, in_progress, completed)
 - Task status updates via dropdown
 - Task deletion
@@ -98,6 +171,13 @@ frontend/
 - Real-time updates after agent interactions
 
 **Tab 3: Preview**
+
+![Code Generator](./public/images/code-genrator-agent.png)
+
+![Code Text Editor](./public/images/code-text.png)
+
+![Live Preview](./public/images/live-code-preview.png)
+
 - Landing page code preview in iframe
 - Live code editing with auto-save
 - Code view with syntax highlighting
@@ -116,6 +196,10 @@ frontend/
 
 ### 3. Blogs Listing Page (`/blogs`)
 **File**: `app/blogs/page.tsx`
+
+![Blog Cards](./public/images/blogs-cards.png)
+
+![Blog Creation](./public/images/blog-creation-agent.png)
 
 **Features:**
 - Grid layout of blog cards
@@ -136,6 +220,10 @@ frontend/
 
 ### 4. Blog Detail Page (`/blogs/[blogId]`)
 **File**: `app/blogs/[blogId]/page.tsx`
+
+![Blog Page](./public/images/blog-page.png)
+
+![Blog Content](./public/images/blog-content.png)
 
 **Features:**
 - Full blog content rendering with React Markdown
@@ -161,6 +249,8 @@ frontend/
 
 ### ChatMessage Component
 **File**: `components/ChatMessage.tsx`
+
+![Code Generator Agent](./public/images/code-genrator-agent.png)
 
 **Purpose**: Displays individual chat messages with proper styling and formatting.
 
@@ -195,6 +285,10 @@ interface ChatMessageProps {
 
 ### PreviewRenderer Component
 **File**: `components/PreviewRenderer.tsx`
+
+![Live Code Preview](./public/images/live-code-preview.png)
+
+![Code Text](./public/images/code-text.png)
 
 **Purpose**: Renders landing page previews and provides code editing capabilities.
 
@@ -321,6 +415,39 @@ interface PreviewRendererProps {
 
 ### HTML Escaping
 **Function**: `escapeHtml(text)` - Escape HTML to prevent XSS
+
+## 🖼️ Images in This README
+
+All images are located in `frontend/public/images/` directory. The images showcase:
+
+- ✅ **Dashboard Interface**: Main application dashboard with all features
+- ✅ **Task Management**: Task creation, filtering, and management UI
+- ✅ **Blog System**: Blog creation, listing, and content display
+- ✅ **Code Generation**: Landing page code generation interface
+- ✅ **Live Preview**: Real-time code preview and editing
+- ✅ **Weather Agent**: Weather information display
+- ✅ **Conversation Memory**: Context management visualization
+
+**Image Path Format:**
+```markdown
+![Description](./public/images/image-name.png)
+```
+
+All images use relative paths from the README location, ensuring they display correctly in GitHub and other Markdown viewers.
+
+**Available Images:**
+- `code-genrator-agent.png` - Code generation interface
+- `task-agent.png` - Task agent interface
+- `task-agent-ui.png` - Task management UI
+- `all-task.png` - All tasks view
+- `blog-creation-agent.png` - Blog creation interface
+- `blogs-cards.png` - Blog listing cards
+- `blog-page.png` - Individual blog page
+- `blog-content.png` - Blog content display
+- `code-text.png` - Code editor view
+- `live-code-preview.png` - Live preview interface
+- `weatheragent.png` - Weather agent interface
+- `langhchain-buffer-memory.png` - Memory management visualization
 
 ## 🎨 Styling & Design
 
